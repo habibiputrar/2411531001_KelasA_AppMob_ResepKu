@@ -6,6 +6,7 @@ import 'package:resepku/models/recipe.dart';
 import 'package:resepku/providers/favorite_provider.dart';
 import 'package:resepku/services/recipe_service.dart';
 import 'package:resepku/widgets/recipe_name_dialog.dart';
+import 'package:resepku/widgets/recipe_hero.dart';
 
 enum _RecipeAction { rename, delete }
 
@@ -18,14 +19,53 @@ class DetailPage extends StatefulWidget {
   State<DetailPage> createState() => _DetailPageState();
 }
 
-class _DetailPageState extends State<DetailPage> {
+class _DetailPageState extends State<DetailPage>
+    with SingleTickerProviderStateMixin {
   bool _mutating = false;
+  bool _addingFavorite = false;
+  late final AnimationController _heartController;
+  late final Animation<double> _heartScale;
   late int _servings; // state lokal: hanya halaman ini yang butuh
 
   @override
   void initState() {
     super.initState();
     _servings = widget.recipe.servings; // nilai awal dari data resep
+    _heartController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _heartScale = Tween<double>(begin: 0, end: 1.2).animate(
+      CurvedAnimation(parent: _heartController, curve: Curves.elasticOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _heartController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _doubleTapFavorite() async {
+    if (_addingFavorite) return;
+    final favorites = context.read<FavoriteProvider>();
+    _addingFavorite = true;
+    try {
+      if (!favorites.isFavorite(widget.recipe)) {
+        final saved = await storageAction(
+          context,
+          () => favorites.toggle(widget.recipe),
+        );
+        if (!saved || !mounted) return;
+      }
+      if (!mounted) return;
+      await _heartController.forward(from: 0).orCancel;
+      if (mounted) _heartController.reset();
+    } on TickerCanceled {
+      // Halaman dapat ditutup sebelum animasi selesai.
+    } finally {
+      _addingFavorite = false;
+    }
   }
 
   void _addServing() {
@@ -184,33 +224,61 @@ class _DetailPageState extends State<DetailPage> {
                   shadows: const [Shadow(blurRadius: 4, color: Colors.black)],
                 ),
               ),
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CachedNetworkImage(
-                    imageUrl: recipe.image,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => ColoredBox(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
-                      child: const Center(child: Icon(Icons.restaurant_menu)),
-                    ),
-                    errorWidget: (context, url, error) => Image.asset(
-                      'assets/images/placeholder.png',
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black87],
+              background: GestureDetector(
+                key: const ValueKey('detail-photo'),
+                onDoubleTap: _doubleTapFavorite,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    RecipeHero(
+                      recipeId: recipe.id,
+                      child: CachedNetworkImage(
+                        imageUrl: recipe.image,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => ColoredBox(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
+                          child: const Center(
+                            child: Icon(Icons.restaurant_menu),
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => Image.asset(
+                          'assets/images/placeholder.png',
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black87],
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: IgnorePointer(
+                        child: AnimatedBuilder(
+                          animation: _heartController,
+                          builder: (context, child) => Opacity(
+                            opacity: _heartController.isAnimating ? 1 : 0,
+                            child: ScaleTransition(
+                              scale: _heartScale,
+                              child: child,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.favorite,
+                            size: 96,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

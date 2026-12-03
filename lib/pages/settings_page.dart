@@ -4,6 +4,7 @@ import 'package:resepku/providers/settings_provider.dart';
 import 'package:resepku/providers/favorite_provider.dart';
 import 'package:resepku/widgets/storage_action.dart';
 import 'package:resepku/widgets/clear_favorites_dialog.dart';
+import 'package:resepku/services/auth_service.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -12,6 +13,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
     final favorites = context.watch<FavoriteProvider>();
+    final auth = context.read<AuthService>();
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
       body: ListView(
@@ -43,6 +45,31 @@ class SettingsPage extends StatelessWidget {
             leading: Icon(Icons.info_outline),
             title: Text('Pengaturan tersimpan di HP'),
             subtitle: Text('Pilihan tetap ada walaupun aplikasi ditutup.'),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.account_circle_outlined),
+            title: Text(auth.currentEmail ?? '-'),
+            subtitle: const Text('Akun yang sedang masuk'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Keluar'),
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              Navigator.of(context).popUntil((route) => route.isFirst);
+              try {
+                await auth.signOut();
+              } catch (_) {
+                if (messenger.mounted) {
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Gagal keluar. Silakan coba lagi.'),
+                    ),
+                  );
+                }
+              }
+            },
           ),
         ],
       ),

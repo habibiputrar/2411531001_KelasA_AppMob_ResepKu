@@ -1,3 +1,5 @@
+import 'package:resepku/services/auth_service.dart';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -42,6 +44,10 @@ Future<FavoriteProvider> launch(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        Provider<AuthService>(
+          create: (_) => FakeAuthService(signedInAs: 'mahasiswa@unand.ac.id'),
+          dispose: (_, auth) => (auth as FakeAuthService).dispose(),
+        ),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: favorites),
         Provider<RecipeService>.value(value: service),

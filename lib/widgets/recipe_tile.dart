@@ -5,6 +5,7 @@ import 'package:resepku/models/recipe.dart';
 import 'package:resepku/pages/detail_page.dart';
 import 'package:resepku/providers/favorite_provider.dart';
 import 'package:resepku/widgets/recipe_image.dart';
+import 'package:resepku/widgets/recipe_hero.dart';
 
 class RecipeTile extends StatelessWidget {
   const RecipeTile({super.key, required this.recipe});
@@ -17,12 +18,15 @@ class RecipeTile extends StatelessWidget {
     final isFavorite = context.watch<FavoriteProvider>().isFavorite(recipe);
 
     return ListTile(
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: SizedBox(
-          width: 56,
-          height: 56,
-          child: RecipeImage(url: recipe.image, cacheWidth: 168),
+      leading: SizedBox(
+        width: 56,
+        height: 56,
+        child: RecipeHero(
+          recipeId: recipe.id,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: RecipeImage(url: recipe.image, cacheWidth: 168),
+          ),
         ),
       ),
       title: Text(recipe.name),
@@ -31,9 +35,15 @@ class RecipeTile extends StatelessWidget {
       ),
       trailing: IconButton(
         tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit',
-        icon: Icon(
-          isFavorite ? Icons.favorite : Icons.favorite_border,
-          color: isFavorite ? Colors.red : null,
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(
+            isFavorite ? Icons.favorite : Icons.favorite_border,
+            key: ValueKey(isFavorite),
+            color: isFavorite ? Colors.red : null,
+          ),
         ),
         // read: di dalam callback cukup "membaca", tidak perlu listen
         onPressed: () => storageAction(

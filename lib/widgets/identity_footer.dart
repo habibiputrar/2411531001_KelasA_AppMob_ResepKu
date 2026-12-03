@@ -13,25 +13,29 @@ class IdentityFooter extends StatelessWidget {
     return Column(
       children: [
         Expanded(
-          // ruang aman bawah sudah diurus footer, jadi tidak dihitung dua kali
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: true,
-            child: child,
+          child: ClipRect(
+            // Batasi lukisan Navigator, Hero, dan gambar pada area halaman.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: true,
+              child: child,
+            ),
           ),
         ),
-        Material(
-          color: Colors.black87,
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Text(
-                  '$kNim • $kNama',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+        RepaintBoundary(
+          child: Material(
+            color: Colors.black87,
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    '$kNim • $kNama',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  ),
                 ),
               ),
             ),

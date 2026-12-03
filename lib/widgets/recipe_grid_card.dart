@@ -5,6 +5,7 @@ import 'package:resepku/models/recipe.dart';
 import 'package:resepku/pages/detail_page.dart';
 import 'package:resepku/providers/favorite_provider.dart';
 import 'package:resepku/widgets/recipe_image.dart';
+import 'package:resepku/widgets/recipe_hero.dart';
 
 class RecipeGridCard extends StatelessWidget {
   const RecipeGridCard({super.key, required this.recipe});
@@ -30,7 +31,10 @@ class RecipeGridCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  RecipeImage(url: recipe.image, cacheWidth: 500),
+                  RecipeHero(
+                    recipeId: recipe.id,
+                    child: RecipeImage(url: recipe.image, cacheWidth: 500),
+                  ),
                   Positioned(
                     top: 4,
                     right: 4,
@@ -38,9 +42,15 @@ class RecipeGridCard extends StatelessWidget {
                       tooltip: isFavorite
                           ? 'Hapus dari favorit'
                           : 'Tambah ke favorit',
-                      icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavorite ? Colors.red : null,
+                      icon: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        transitionBuilder: (child, animation) =>
+                            ScaleTransition(scale: animation, child: child),
+                        child: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          key: ValueKey(isFavorite),
+                          color: isFavorite ? Colors.red : null,
+                        ),
                       ),
                       onPressed: () => storageAction(
                         context,

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:resepku/services/auth_service.dart';
 import 'package:resepku/data/favorite_database.dart';
 import 'package:resepku/models/favorite.dart';
 
@@ -51,4 +54,62 @@ class MemoryFavoriteStore implements FavoriteStore {
     _checkWrite();
     _rows.clear();
   }
+}
+
+class FakeAuthService implements AuthService {
+  FakeAuthService({String? signedInAs, this.password = 'rahasia123'})
+    : _email = signedInAs;
+
+  final String password;
+  final _changes = StreamController<String?>.broadcast();
+  String? _email;
+  String? lastResetEmail;
+  AuthException? failure;
+  int streamCalls = 0;
+
+  @override
+  String? get currentEmail => _email;
+
+  @override
+  Stream<String?> authStateChanges() {
+    streamCalls++;
+    return (() async* {
+      yield _email;
+      yield* _changes.stream;
+    })();
+  }
+
+  void _set(String? email) {
+    _email = email;
+    _changes.add(email);
+  }
+
+  @override
+  Future<void> signIn(String email, String password) async {
+    if (failure != null) throw failure!;
+    if (password != this.password) {
+      throw AuthException('Email atau password salah.');
+    }
+    _set(email);
+  }
+
+  @override
+  Future<void> register(String email, String password) async {
+    if (failure != null) throw failure!;
+    _set(email);
+  }
+
+  @override
+  Future<void> signOut() async {
+    if (failure != null) throw failure!;
+    _set(null);
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    if (failure != null) throw failure!;
+    lastResetEmail = email;
+  }
+
+  Future<void> dispose() => _changes.close();
 }

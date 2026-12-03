@@ -52,3 +52,10 @@ app.*.map.json
 /LAPORAN_MODUL_8.md
 /laporan_praktikum_8.html
 /dokumentasi_praktikum_08/
+
+# Private signing material and local tool artifacts
+/android/key.properties
+*.jks
+*.keystore
+/firebase-debug.log
+/firebase-debug.*.log

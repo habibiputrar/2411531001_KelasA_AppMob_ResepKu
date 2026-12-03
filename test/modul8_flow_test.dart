@@ -1,3 +1,5 @@
+import 'package:resepku/services/auth_service.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -36,6 +38,10 @@ Future<FavoriteProvider> _launch(
   await tester.pumpWidget(
     MultiProvider(
       providers: [
+        Provider<AuthService>(
+          create: (_) => FakeAuthService(signedInAs: 'mahasiswa@unand.ac.id'),
+          dispose: (_, auth) => (auth as FakeAuthService).dispose(),
+        ),
         Provider<RecipeService>.value(value: service),
         ChangeNotifierProvider.value(value: favorites),
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
@@ -43,6 +49,8 @@ Future<FavoriteProvider> _launch(
       child: const ResepKuApp(),
     ),
   );
+  // Tunggu status login awal sebelum test menyelesaikan request resep.
+  await tester.pump();
   return favorites;
 }
 
