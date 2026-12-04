@@ -20,18 +20,6 @@ Untuk kebanyakan HP Android modern, gunakan APK **arm64-v8a**. Unduh file, buka 
 
 APK disimpan sebagai aset release, bukan sebagai file dalam branch kode.
 
-## Identitas
-
-| Keterangan | Data |
-| --- | --- |
-| Nama | Habibi Putra Rizqullah |
-| NIM | 2411531001 |
-| Kelas | A |
-| Mata kuliah | Praktikum Aplikasi Mobile (DIF61145) |
-| Universitas | Universitas Andalas |
-
-Footer aplikasi: **2411531001 • Habibi Putra Rizqullah**.
-
 ## Fitur
 
 - Daftar resep dari DummyJSON dengan loading, pesan error, tombol coba lagi, dan refresh.
